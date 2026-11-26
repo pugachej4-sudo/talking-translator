@@ -1,0 +1,25 @@
+name: Build Windows
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt pyinstaller
+      - run: >
+          pyinstaller --noconfirm --onedir --windowed --name TalkingTranslator
+          --collect-all faster_whisper --collect-all ctranslate2
+          --collect-all argostranslate --collect-all piper
+          --collect-all edge_tts --collect-all sentencepiece
+          --collect-all onnxruntime --collect-all pygame
+          --collect-all sounddevice --collect-all minisbd
+          talking_translator.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TalkingTranslator-Windows
+          path: dist/TalkingTranslator
